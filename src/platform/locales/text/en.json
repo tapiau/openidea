@@ -7661,5 +7661,11 @@
   "No runs yet": "No runs yet",
   "1 run": "1 run",
   "{runCountDisplay} runs": "{runCountDisplay} runs",
-  "Resize inspector": "Resize inspector"
+  "Resize inspector": "Resize inspector",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Use Another Server or Computer": "Use Another Server or Computer",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server"
 }

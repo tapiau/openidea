@@ -43,6 +43,15 @@ import {
 } from "./project";
 import { recoverPhone } from "./recovery";
 import { usePhoneRecovery } from "./session";
+import {
+  canOpenServer,
+  DEFAULT_SERVER,
+  forgetServer,
+  normalizeServer,
+  openServer,
+  reachable,
+  savedServer,
+} from "./server";
 import styles from "./PhoneGate.module.css";
 
 type Screen =
@@ -51,6 +60,7 @@ type Screen =
   | { kind: "pair"; error?: string; back?: () => void }
   | { kind: "connecting"; desktop: string }
   | { kind: "offline"; desktop: string; host: boolean; error: string; path?: string }
+  | { kind: "server"; url: string; offline: boolean }
   | { kind: "projects"; session: PhoneSession; disconnected?: boolean; error?: string };
 
 export function PhoneGate({
@@ -60,7 +70,10 @@ export function PhoneGate({
   visible: boolean;
   onOpened: (project: ProjectInfo) => Promise<void>;
 }) {
-  const [screen, setScreen] = useState<Screen>({ kind: "loading" });
+  const [screen, setScreen] = useState<Screen>(() => {
+    const server = canOpenServer() ? savedServer() : null;
+    return server ? { kind: "connecting", desktop: server } : { kind: "loading" };
+  });
   // The paired desktops, the one used last first.
   const [desktops, setDesktops] = useState<PairedDesktop[]>([]);
   const desktopsNow = useRef(desktops);
@@ -108,6 +121,16 @@ export function PhoneGate({
   useEffect(() => registerPhoneHostOpener(hosts, (host, path) => reach(host, true, path)));
   const connect = (desktop: string) => reach(desktop, false);
   const rememberHost = (name: string) => setHosts((saved) => (saved.includes(name) ? saved : [...saved, name]));
+  // The workbench opens over this screen; Back from it comes back to the server's screen.
+  const visitServer = (url: string) =>
+    reachable(url).then((ok) => {
+      if (ok) openServer(url);
+      setScreen({ kind: "server", url, offline: !ok });
+    });
+  const goToServer = (url: string) => {
+    setScreen({ kind: "connecting", desktop: url });
+    void visitServer(url);
+  };
   const refreshDesktops = () => void phoneStatus().then((s) => setDesktops(s.desktops));
 
   const showConnections = () => {
@@ -127,6 +150,11 @@ export function PhoneGate({
 
   useEffect(() => {
     let live = true;
+    const server = canOpenServer() ? savedServer() : null;
+    if (server) {
+      void visitServer(server);
+      return;
+    }
     void phoneStatus().then((status) => {
       if (!live) return;
       chooseConnection(status);
@@ -261,6 +289,7 @@ export function PhoneGate({
             routeToDesktop(session);
             setScreen({ kind: "projects", session });
           }}
+          onServer={goToServer}
         />
       )}
       {screen.kind === "connecting" && <Waiting onCancel={disconnect}>{tx`Connecting to ${screen.desktop}…`}</Waiting>}
@@ -284,6 +313,29 @@ export function PhoneGate({
           </Button>
           <Button variant="ghost" onClick={() => forget(screen.desktop, screen.host)}>
             {screen.host ? <T>Forget This Host</T> : <T>Unpair</T>}
+          </Button>
+        </div>
+      )}
+      {screen.kind === "server" && (
+        <div className={styles.center}>
+          <Icon name="remote" size={32} />
+          <h1 className={styles.title}>{screen.offline ? tx`Can't reach ${screen.url}` : screen.url}</h1>
+          {screen.offline && (
+            <p className={styles.hint}>
+              <T>Make sure openidea-server --web is running, for example in Termux on this device.</T>
+            </p>
+          )}
+          <Button variant="primary" onClick={() => goToServer(screen.url)}>
+            <T>Connect</T>
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              forgetServer();
+              void phoneStatus().then((status) => chooseConnection(status));
+            }}
+          >
+            <T>Use Another Server or Computer</T>
           </Button>
         </div>
       )}
@@ -321,13 +373,17 @@ function PairScreen({
   error,
   onPaired,
   onCancel,
+  onServer,
 }: {
   error?: string;
   onPaired: (s: PhoneSession) => void;
   onCancel?: () => void;
+  onServer: (url: string) => void;
 }) {
   const t = useTx();
   const [code, setCode] = useState("");
+  const [server, setServer] = useState(DEFAULT_SERVER);
+  const serverUrl = normalizeServer(server);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(error);
   const [scanning, setScanning] = useState(false);
@@ -411,6 +467,27 @@ function PairScreen({
       <Button disabled={busy} onClick={scan}>
         <T>Scan QR Code</T>
       </Button>
+      {canOpenServer() && (
+        <>
+          <p className={styles.hint}>
+            <T>Or connect to an OpenIDEA server started with openidea-server --web.</T>
+          </p>
+          <Input
+            className={styles.code}
+            value={server}
+            onChange={(e) => setServer(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && serverUrl && onServer(serverUrl)}
+            aria-label={t("Server address")}
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <Button disabled={busy || !serverUrl} onClick={() => serverUrl && onServer(serverUrl)}>
+            <T>Connect to Server</T>
+          </Button>
+        </>
+      )}
       {onCancel && (
         <Button variant="ghost" disabled={busy} onClick={onCancel}>
           <T>Cancel</T>
