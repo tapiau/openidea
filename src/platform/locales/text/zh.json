@@ -13512,5 +13512,10 @@
   "Can't move {count} items to the Trash: {reason}. Delete them permanently?": "无法将 {count} 个项目移到回收站：{reason}。要永久删除它们吗？",
   "This server's version may delete permanently if the Trash is unavailable. Update the server to be asked first.": "此版本的服务器在回收站不可用时可能会直接永久删除。更新服务器后会先询问。",
   "This host has no Trash: the existing file is deleted permanently.": "此主机没有回收站：现有文件将被永久删除。",
-  "Excluded by {source}": "由 {source} 排除"
+  "Excluded by {source}": "由 {source} 排除",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
+  "Use Another Server or Computer": "使用其他服务器或电脑",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "或连接到以 openidea-server --web 启动的 OpenIDEA 服务器。",
+  "Server address": "服务器地址",
+  "Connect to Server": "连接到服务器"
 }
