@@ -1,7 +1,9 @@
 package ai.l0ng.openidea.mobile
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +13,14 @@ import androidx.core.view.WindowInsetsCompat
 class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    // `src/phone/server.ts`: an OpenIDEA server's workbench opens in its own activity.
+    webView.addJavascriptInterface(object {
+      @JavascriptInterface
+      fun openServer(url: String) {
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return
+        startActivity(Intent(this@MainActivity, ServerActivity::class.java).putExtra(ServerActivity.EXTRA_URL, url))
+      }
+    }, "OpenIdeaAndroid")
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
         webView.evaluateJavascript(

@@ -13465,5 +13465,10 @@
   "Set defaults with {host::localhost} or {port::5432}.": "使用 {host::localhost} 或 {port::5432} 设置默认值。",
   "Size project tabs to their names": "按项目名调整项目标签宽度",
   "Project tabs of a window group no longer share the row equally": "窗口组的项目标签不再平分整行宽度",
-  "Tests ({passed}/{total})": "测试 ({passed}/{total})"
+  "Tests ({passed}/{total})": "测试 ({passed}/{total})",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "请确认 openidea-server --web 正在运行，例如在本设备的 Termux 中。",
+  "Use Another Server or Computer": "使用其他服务器或电脑",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "或连接到以 openidea-server --web 启动的 OpenIDEA 服务器。",
+  "Server address": "服务器地址",
+  "Connect to Server": "连接到服务器"
 }
