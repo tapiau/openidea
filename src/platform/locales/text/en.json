@@ -7278,5 +7278,11 @@
   "Show all modules": "Show all modules",
   "Cannot copy the URL": "Cannot copy the URL",
   "No Spring request mapping at the caret": "No Spring request mapping at the caret",
-  "Generate Request in HTTP Client": "Generate Request in HTTP Client"
+  "Generate Request in HTTP Client": "Generate Request in HTTP Client",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Use Another Server or Computer": "Use Another Server or Computer",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server"
 }
