@@ -7464,5 +7464,11 @@
   "Surface opacity": "Surface opacity",
   "Popup opacity": "Popup opacity",
   "Blur": "Blur",
-  "Saturation": "Saturation"
+  "Saturation": "Saturation",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Use Another Server or Computer": "Use Another Server or Computer",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server"
 }
