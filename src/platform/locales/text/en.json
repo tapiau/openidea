@@ -6780,5 +6780,11 @@
   "The project has no Packages/manifest.json": "The project has no Packages/manifest.json",
   "Packages/manifest.json is not a valid package manifest": "Packages/manifest.json is not a valid package manifest",
   "This is not a Unity project": "This is not a Unity project",
-  "Save Packages/manifest.json first, then try again.": "Save Packages/manifest.json first, then try again."
+  "Save Packages/manifest.json first, then try again.": "Save Packages/manifest.json first, then try again.",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Use Another Server or Computer": "Use Another Server or Computer",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server"
 }
