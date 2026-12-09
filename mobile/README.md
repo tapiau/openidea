@@ -21,6 +21,41 @@ For a live development session, run `pnpm exec tauri android dev` from `mobile/`
 
 On the desktop, run **Pair Mobile Device…**, select **Copy Pairing Code**, and paste the code into the phone's pairing screen.
 
+## Samsung DeX: an OpenIDEA server on the device
+
+Instead of pairing with a computer, the app can load the workbench of an OpenIDEA server
+(`openidea-server --web`). In DeX it opens as a resizable desktop window, and with a mouse and
+keyboard it shows the desktop layout. The server can run in [Termux](https://termux.dev) on the
+same device, where Termux's packages give it git, JDKs, compilers and language servers.
+
+On a computer with Docker and the contributor toolchain:
+
+```sh
+mobile/scripts/termux-server.sh        # → target/openidea-termux.tar.gz
+adb push target/openidea-termux.tar.gz /sdcard/Download/
+```
+
+In Termux:
+
+```sh
+termux-setup-storage                   # once, for /sdcard
+pkg install git openjdk-21             # and the toolchains your projects need
+tar -xzf /sdcard/Download/openidea-termux.tar.gz -C "$PREFIX"
+openidea-dex                           # prints "Access URL with token: http://127.0.0.1:8080/?token=…"
+```
+
+In the app, under **Or connect to an OpenIDEA server**, enter that URL with its token and select
+**Connect to Server**. The app goes back to it on every start. Back returns to the app's own
+screen, where **Use Another Server or Computer** forgets the server.
+
+Install language servers and debuggers with `pkg` (for example `pkg install rust-analyzer
+nodejs`) so the server finds them on PATH: the tools OpenIDEA offers to download are built for
+desktop Linux and don't run on Android.
+
+Plain HTTP is allowed only to `127.0.0.1` and `localhost`; a server on another machine needs
+HTTPS (or an SSH tunnel to a local port). Android has no system trash, so deleting files from the
+server's projects on the device is permanent.
+
 ## Releasing
 
 `.github/workflows/mobile.yml` builds both platforms at the workspace version. Push a `mobile-v<version>` tag on a commit with that version: the iOS build goes to TestFlight and a signed arm64 APK goes to a draft `mobile-v<version>` release. A manual run of the workflow builds and signs both without uploading. Pull requests that touch the phone app build both unsigned.

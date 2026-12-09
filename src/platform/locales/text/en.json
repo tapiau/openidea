@@ -6623,5 +6623,11 @@
   "Tests ({passed}/{total})": "Tests ({passed}/{total})",
   "Passed": "Passed",
   "Empty: uses {autoPath}. Applies to new sessions.": "Empty: uses {autoPath}. Applies to new sessions.",
-  "Installed by OpenIDEA": "Installed by OpenIDEA"
+  "Installed by OpenIDEA": "Installed by OpenIDEA",
+  "Connect": "Connect",
+  "Make sure openidea-server --web is running, for example in Termux on this device.": "Make sure openidea-server --web is running, for example in Termux on this device.",
+  "Use Another Server or Computer": "Use Another Server or Computer",
+  "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
+  "Server address": "Server address",
+  "Connect to Server": "Connect to Server"
 }
