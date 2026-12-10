@@ -37,5 +37,25 @@ fi
 exec openidea-server --web --host 127.0.0.1 --port "${OPENIDEA_PORT:-8080}" --token "$(cat "$token_file")" "$@"
 EOF
 chmod +x "$OUT/bin/openidea-dex"
+cat >"$OUT/bin/openidea-update" <<'EOF'
+#!/data/data/com.termux/files/usr/bin/sh
+# Fetch the latest build over SSH from the computer that built it.
+# Usage: openidea-update <ssh-host> [--apk]   (the host is remembered)
+set -e
+host_file="$HOME/.openidea/update-host"
+case "$1" in --apk | "") ;; *) mkdir -p "$HOME/.openidea" && echo "$1" >"$host_file" && shift ;; esac
+host=$(cat "$host_file" 2>/dev/null) || { echo "usage: openidea-update <ssh-host> [--apk]" >&2; exit 2; }
+repo=${OPENIDEA_REPO:-Workspace/github/l0ng-ai/openidea}
+scp "$host:$repo/target/openidea-termux.tar.gz" "$TMPDIR/"
+rm -rf "$PREFIX/share/openidea/web"
+tar -xzf "$TMPDIR/openidea-termux.tar.gz" -C "$PREFIX"
+rm "$TMPDIR/openidea-termux.tar.gz"
+echo "Server updated. Restart openidea-dex and reopen the app."
+if [ "$1" = "--apk" ]; then
+  scp "$host:$repo/target/openidea-mobile-arm64-debug.apk" "$TMPDIR/openidea.apk"
+  termux-open "$TMPDIR/openidea.apk"
+fi
+EOF
+chmod +x "$OUT/bin/openidea-update"
 tar -czf "$ROOT/target/openidea-termux.tar.gz" -C "$OUT" bin share
 echo "$ROOT/target/openidea-termux.tar.gz"
