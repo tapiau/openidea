@@ -19,7 +19,7 @@ if [[ "${1:-}" != "--publish-only" ]]; then
   mkdir -p "$HOME/.android"
   in_image() {
     docker run --rm -u "$(id -u):$(id -g)" \
-      -e HOME=/tmp/h -e RUSTUP_HOME=/rustup -e CARGO_HOME=/cargo -e PATH=/cargo/bin:/usr/local/bin:/usr/bin:/bin \
+      -e HOME=/tmp/h -e ANDROID_USER_HOME=/tmp/h/.android -e RUSTUP_HOME=/rustup -e CARGO_HOME=/cargo -e PATH=/cargo/bin:/usr/local/bin:/usr/bin:/bin \
       -e CARGO_TARGET_DIR=/src/target/android-apk -e GRADLE_USER_HOME=/gradle -e CI=true -e npm_config_store_dir=/store \
       -v "${RUSTUP_HOME:-$HOME/.rustup}:/rustup" -v "${CARGO_HOME:-$HOME/.cargo}:/cargo" \
       -v openidea-gradle:/gradle -v openidea-pnpm-store:/store -v "$HOME/.android:/tmp/h/.android" \
