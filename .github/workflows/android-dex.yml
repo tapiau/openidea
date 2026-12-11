@@ -22,6 +22,10 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   NDK_VERSION: 28.2.13676358
+  # The certificate of the ANDROID_DEBUG_KEYSTORE secret (~/.android/debug.keystore on the
+  # computer that builds locally). An app signed with any other key won't install over builds
+  # people already have, so it isn't published.
+  CERT_SHA256: c486330e83efa16db33dd720b41d8da03b9992307c3532d8bbc3cc0ae10fc6cb
 
 jobs:
   build:
@@ -61,8 +65,11 @@ jobs:
             echo "::error::the ANDROID_DEBUG_KEYSTORE secret is not set"
             exit 1
           fi
-          mkdir -p ~/.android
-          echo "$ANDROID_DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          # Gradle takes the debug key from ANDROID_USER_HOME, which the runner may set elsewhere.
+          dir="$RUNNER_TEMP/android-user"
+          mkdir -p "$dir"
+          echo "$ANDROID_DEBUG_KEYSTORE" | base64 -d > "$dir/debug.keystore"
+          echo "ANDROID_USER_HOME=$dir" >> "$GITHUB_ENV"
 
       - name: Build
         run: |
@@ -72,6 +79,12 @@ jobs:
           mobile/scripts/termux-server.sh --skip-web
           (cd mobile && pnpm exec tauri android build --debug --apk --target aarch64)
           cp mobile/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk target/openidea-mobile-arm64.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)/apksigner
+          DIGESTS=$("$APKSIGNER" verify --print-certs target/openidea-mobile-arm64.apk | grep -o 'certificate SHA-256 digest: [0-9a-f]*' | awk '{print $NF}' | sort -u)
+          if [ "$DIGESTS" != "$CERT_SHA256" ]; then
+            echo "::error::the app is signed with $DIGESTS, not the ANDROID_DEBUG_KEYSTORE key"
+            exit 1
+          fi
 
       - name: Publish
         env:

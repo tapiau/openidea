@@ -39,10 +39,13 @@ import {
   canOpenServer,
   DEFAULT_SERVER,
   forgetServer,
+  LAUNCH_EVENT,
   normalizeServer,
   openServer,
   reachable,
   savedServer,
+  serverLabel,
+  takeLaunchServer,
 } from "./server";
 import styles from "./PhoneGate.module.css";
 
@@ -71,7 +74,7 @@ export function PhoneGate({
   const showing = useRef(visible);
   showing.current = visible;
   const [screen, setScreen] = useState<Screen>(() => {
-    const server = canOpenServer() ? savedServer() : null;
+    const server = canOpenServer() ? (takeLaunchServer() ?? savedServer()) : null;
     return server ? { kind: "connecting", desktop: server } : { kind: "loading" };
   });
   // The paired desktops, the one used last first.
@@ -133,6 +136,16 @@ export function PhoneGate({
   };
   const refreshHosts = () => void phoneStatus().then((s) => setHosts(s.hosts));
   const refreshDesktops = () => void phoneStatus().then((s) => setDesktops(s.desktops));
+
+  useEffect(() => {
+    const launched = () => {
+      const url = takeLaunchServer();
+      if (url) goToServer(url);
+    };
+    window.addEventListener(LAUNCH_EVENT, launched);
+    return () => window.removeEventListener(LAUNCH_EVENT, launched);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -277,7 +290,9 @@ export function PhoneGate({
       {screen.kind === "server" && (
         <div className={styles.center}>
           <Icon name="remote" size={32} />
-          <h1 className={styles.title}>{screen.offline ? tx`Can't reach ${screen.url}` : screen.url}</h1>
+          <h1 className={styles.title}>
+            {screen.offline ? tx`Can't reach ${serverLabel(screen.url)}` : serverLabel(screen.url)}
+          </h1>
           {screen.offline && (
             <p className={styles.hint}>
               <T>Make sure openidea-server --web is running, for example in Termux on this device.</T>
