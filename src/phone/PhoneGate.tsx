@@ -47,10 +47,12 @@ import {
   canOpenServer,
   DEFAULT_SERVER,
   forgetServer,
+  LAUNCH_EVENT,
   normalizeServer,
   openServer,
   reachable,
   savedServer,
+  takeLaunchServer,
 } from "./server";
 import styles from "./PhoneGate.module.css";
 
@@ -71,7 +73,7 @@ export function PhoneGate({
   onOpened: (project: ProjectInfo) => Promise<void>;
 }) {
   const [screen, setScreen] = useState<Screen>(() => {
-    const server = canOpenServer() ? savedServer() : null;
+    const server = canOpenServer() ? (takeLaunchServer() ?? savedServer()) : null;
     return server ? { kind: "connecting", desktop: server } : { kind: "loading" };
   });
   // The paired desktops, the one used last first.
@@ -147,6 +149,16 @@ export function PhoneGate({
     forgetPhoneProject();
     setScreen(status.desktops.length || status.hosts.length ? { kind: "connections", error } : { kind: "pair", error });
   };
+
+  useEffect(() => {
+    const launched = () => {
+      const url = takeLaunchServer();
+      if (url) goToServer(url);
+    };
+    window.addEventListener(LAUNCH_EVENT, launched);
+    return () => window.removeEventListener(LAUNCH_EVENT, launched);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let live = true;
