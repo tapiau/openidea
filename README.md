@@ -13,6 +13,10 @@
   English · <a href="README.zh-CN.md">简体中文</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a>
 </p>
 
+> [!NOTE]
+> **This fork runs OpenIDEA on Android, for example a Samsung phone in DeX mode.** How to install and
+> test it: [ANDROID.md](ANDROID.md). Builds: [releases](https://github.com/tapiau/openidea/releases).
+
 <p align="center">
   <a href="https://github.com/l0ng-ai/openidea/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
