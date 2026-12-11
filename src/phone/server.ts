@@ -6,6 +6,7 @@
  */
 interface AndroidBridge {
   openServer(url: string): void;
+  takeLaunchUrl?(): string;
 }
 
 const bridge = (): AndroidBridge | undefined =>
@@ -18,6 +19,19 @@ export const DEFAULT_SERVER = "http://127.0.0.1:8080";
 
 export const savedServer = (): string | null => localStorage.getItem(SERVER_KEY);
 export const forgetServer = () => localStorage.removeItem(SERVER_KEY);
+
+/**
+ * The server address the app was started with, once: `openidea-dex` in Termux starts the app
+ * with its URL and token. It becomes the saved server.
+ */
+export function takeLaunchServer(): string | null {
+  const url = bridge()?.takeLaunchUrl?.() || null;
+  if (url) localStorage.setItem(SERVER_KEY, url);
+  return url;
+}
+
+/** Fired when the running app is started again with a server address (`MainActivity.kt`). */
+export const LAUNCH_EVENT = "openidea:android-launch";
 
 /** `127.0.0.1:8080` → `http://127.0.0.1:8080/`; `null` for what isn't an http(s) URL. */
 export function normalizeServer(text: string): string | null {
