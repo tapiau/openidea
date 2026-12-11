@@ -114,8 +114,10 @@ Then start `openidea-dex` again and reopen the app. Every build is a separate
   stopped it. Start it again and select **Connect**.
 - **The page says the token is wrong, or shows 401**: paste the full URL that `openidea-dex` prints,
   including `?token=…`.
-- **The editor doesn't accept typing**: in DeX, connect a mouse, or select the pencil (Edit) button
-  in the editor tabs. Typing on a hardware keyboard also turns editing on.
+- **The editor doesn't accept typing**: on a touch screen, files open for reading. Connect a mouse
+  or touchpad, and the IDE switches to the desktop layout, where files open for editing. Or just
+  type on a hardware keyboard: the first key turns editing on. Without either, a phone-sized
+  window has an Edit (pencil) button in the editor tab row, and a tablet-sized one has none yet.
 - **The app doesn't install over the old one**: uninstall the old app first. Builds signed with a
   different key can't replace each other.
 
