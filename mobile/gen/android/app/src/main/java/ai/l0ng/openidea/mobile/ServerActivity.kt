@@ -30,7 +30,8 @@ class ServerActivity : AppCompatActivity() {
     }
     CookieManager.getInstance().setAcceptCookie(true)
     setContentView(webView)
-    ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+    // A webview draws under its own padding: keep its container inside the system bars.
+    ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
       val safe = insets.getInsets(
         WindowInsetsCompat.Type.systemBars() or
           WindowInsetsCompat.Type.displayCutout() or
