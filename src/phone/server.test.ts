@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { normalizeServer, savedServer, takeLaunchServer } from "./server";
+import { normalizeServer, savedServer, serverLabel, takeLaunchServer } from "./server";
 
 describe("normalizeServer", () => {
   it("adds http:// to a bare host and port", () => {
@@ -34,5 +34,12 @@ describe("takeLaunchServer", () => {
   it("is nothing outside the Android app", () => {
     expect(takeLaunchServer()).toBeNull();
     expect(savedServer()).toBeNull();
+  });
+});
+
+describe("serverLabel", () => {
+  it("shows where the server is, without its token", () => {
+    expect(serverLabel("http://127.0.0.1:8080/?token=secret")).toBe("127.0.0.1:8080");
+    expect(serverLabel("https://box.lan/ide/?token=secret")).toBe("box.lan/ide");
   });
 });

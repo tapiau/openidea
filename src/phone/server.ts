@@ -45,6 +45,16 @@ export function normalizeServer(text: string): string | null {
   }
 }
 
+/** `http://127.0.0.1:8080/?token=…` → `127.0.0.1:8080`: where the server is, without its token. */
+export function serverLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.host + u.pathname.replace(/\/$/, "");
+  } catch {
+    return url;
+  }
+}
+
 /** Whether something answers at `url`; the server's page is cross-origin, so only reachability is known. */
 export async function reachable(url: string, timeoutMs = 4000): Promise<boolean> {
   try {
