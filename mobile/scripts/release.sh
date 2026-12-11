@@ -41,7 +41,7 @@ if gh release view "$TAG" >/dev/null 2>&1; then
 else
   gh release create "$TAG" --latest --target "$SHA" \
     --title "DeX build $DATE (${SHA::7})" \
-    --notes "Android / Samsung DeX build of $(git log -1 --format=%s). In Termux: openidea-update [--apk] [$TAG]. See mobile/README.md." \
+    --notes "Android / Samsung DeX test build of $(git log -1 --format=%s). How to install and update: https://github.com/${GITHUB_REPOSITORY:-$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')}/blob/$SHA/ANDROID.md" \
     "${FILES[@]}"
 fi
 echo "Published $TAG"
