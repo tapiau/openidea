@@ -44,6 +44,7 @@ import {
   openServer,
   reachable,
   savedServer,
+  serverLabel,
   takeLaunchServer,
 } from "./server";
 import styles from "./PhoneGate.module.css";
@@ -289,7 +290,9 @@ export function PhoneGate({
       {screen.kind === "server" && (
         <div className={styles.center}>
           <Icon name="remote" size={32} />
-          <h1 className={styles.title}>{screen.offline ? tx`Can't reach ${screen.url}` : screen.url}</h1>
+          <h1 className={styles.title}>
+            {screen.offline ? tx`Can't reach ${serverLabel(screen.url)}` : serverLabel(screen.url)}
+          </h1>
           {screen.offline && (
             <p className={styles.hint}>
               <T>Make sure openidea-server --web is running, for example in Termux on this device.</T>
