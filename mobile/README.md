@@ -48,11 +48,14 @@ In the app, under **Or connect to an OpenIDEA server**, enter that URL with its 
 **Connect to Server**. The app goes back to it on every start. Back returns to the app's own
 screen, where **Use Another Server or Computer** forgets the server.
 
-`mobile/scripts/release.sh` builds both from a pushed HEAD and publishes them as the prerelease
-`android-dex-latest` of the fork (`origin`), replacing the previous one. Then `openidea-update` in
-Termux fetches and unpacks the new package, and `openidea-update --apk` also downloads the app and
-opens its installer. The app is signed with the debug key in `~/.android` of the computer that
-builds it, so keep building on the same computer, or the new app won't install over the old one.
+`mobile/scripts/release.sh` builds both from a pushed HEAD and publishes them as a release of the
+fork (`origin`) named `dex-<commit date>-<commit>`, marked latest; `.github/workflows/android-dex.yml`
+does the same on GitHub for every push to `android-dex`. In Termux, `openidea-update` fetches and
+unpacks the latest package, `openidea-update --apk` also downloads the app and opens its installer,
+and `openidea-update [--apk] <tag>` goes back to an earlier release. The app is signed with the
+debug key in `~/.android/debug.keystore`; the workflow takes the same key from the
+`ANDROID_DEBUG_KEYSTORE` secret (`base64 -w0 ~/.android/debug.keystore`), so builds from either
+install over each other.
 
 Install language servers and debuggers with `pkg` (for example `pkg install rust-analyzer
 nodejs`) so the server finds them on PATH: the tools OpenIDEA offers to download are built for
