@@ -24,8 +24,8 @@ rm -rf "$OUT"
 mkdir -p "$OUT/bin" "$OUT/share/openidea"
 cp "target/android/$TARGET/release/openidea-server" "$OUT/bin/"
 cp -r dist "$OUT/share/openidea/web"
-# Starts the server on this device with a token kept between runs, so the app's saved
-# address (which carries it) keeps working.
+# Starts the server on this device with a token kept between runs, then opens the app on it,
+# token included (OPENIDEA_NO_APP=1 skips that). Ctrl+C stops the server.
 cat >"$OUT/bin/openidea-dex" <<'EOF'
 #!/data/data/com.termux/files/usr/bin/sh
 set -e
@@ -34,7 +34,25 @@ if [ ! -s "$token_file" ]; then
   mkdir -p "$HOME/.openidea"
   (umask 077 && od -An -tx1 -N24 /dev/urandom | tr -d ' \n' >"$token_file")
 fi
-exec openidea-server --web --host 127.0.0.1 --port "${OPENIDEA_PORT:-8080}" --token "$(cat "$token_file")" "$@"
+port=${OPENIDEA_PORT:-8080}
+token=$(cat "$token_file")
+openidea-server --web --host 127.0.0.1 --port "$port" --token "$token" "$@" &
+server=$!
+# A background job ignores Ctrl+C in a script: pass it on.
+trap 'kill "$server" 2>/dev/null' INT TERM
+if [ -z "$OPENIDEA_NO_APP" ]; then
+  tries=0
+  until curl -s -o /dev/null "http://127.0.0.1:$port/"; do
+    kill -0 "$server" 2>/dev/null || exit 1
+    tries=$((tries + 1))
+    [ "$tries" -lt 100 ] || break
+    sleep 0.3
+  done
+  url="http://127.0.0.1:$port/?token=$token"
+  am start -n ai.l0ng.openidea.mobile/.MainActivity -d "$url" >/dev/null 2>&1 ||
+    echo "Open the OpenIDEA app and connect to $url"
+fi
+wait "$server"
 EOF
 chmod +x "$OUT/bin/openidea-dex"
 # Fetches the latest release of this fork (release.sh publishes it) and unpacks it.
