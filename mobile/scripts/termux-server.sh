@@ -41,15 +41,17 @@ chmod +x "$OUT/bin/openidea-dex"
 REPO=$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')
 cat >"$OUT/bin/openidea-update" <<EOF
 #!/data/data/com.termux/files/usr/bin/sh
-# Usage: openidea-update [--apk]
+# Usage: openidea-update [--apk] [<release tag>]   (the latest release by default)
 set -e
-url=\${OPENIDEA_RELEASE:-https://github.com/$REPO/releases/download/android-dex-latest}
+apk=; [ "\$1" = "--apk" ] && apk=1 && shift
+base=https://github.com/$REPO/releases
+url=\${1:+\$base/download/\$1}; url=\${url:-\$base/latest/download}
 curl -fL -o "\$TMPDIR/openidea-termux.tar.gz" "\$url/openidea-termux.tar.gz"
 rm -rf "\$PREFIX/share/openidea/web"
 tar -xzf "\$TMPDIR/openidea-termux.tar.gz" -C "\$PREFIX"
 rm "\$TMPDIR/openidea-termux.tar.gz"
 echo "Server updated. Restart openidea-dex and reopen the app."
-if [ "\$1" = "--apk" ]; then
+if [ -n "\$apk" ]; then
   curl -fL -o "\$TMPDIR/openidea.apk" "\$url/openidea-mobile-arm64.apk"
   termux-open "\$TMPDIR/openidea.apk"
 fi
