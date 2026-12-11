@@ -50,12 +50,17 @@ on code you care about.
    openidea-dex
    ```
 
-   It prints a line such as `Access URL with token: http://127.0.0.1:8080/?token=…`. The token stays
-   the same every time you start it, so you only need to copy it once. Leave Termux running.
+   When the server is ready, `openidea-dex` opens the OpenIDEA app, already connected to it with
+   its token. Leave Termux running: Ctrl+C there stops the server.
 
-2. Open the OpenIDEA app. Under **Or connect to an OpenIDEA server**, paste the whole URL with its
-   token and select **Connect to Server**. To copy the URL in Termux, long-press it and select Copy.
-3. The workbench opens. Open or clone a project in your Termux home folder, for example `~/projects`.
+2. The workbench opens. Open or clone a project in your Termux home folder, for example
+   `~/projects`.
+
+If the app doesn't open, for example because Termux wasn't on the screen, open it yourself. Under
+**Or connect to an OpenIDEA server**, paste the URL that `openidea-dex` prints after
+`Access URL with token:`, and select **Connect to Server**. To copy the URL in Termux, long-press
+it. The token stays the same every time you start the server. To start the server without opening
+the app, run `OPENIDEA_NO_APP=1 openidea-dex`.
 
 The app remembers the server and connects to it at every start. If the server isn't running, the
 app shows **Connect** (try again) and **Use Another Server or Computer** (forget the server).
@@ -90,7 +95,7 @@ openidea-update          # the server and the workbench
 openidea-update --apk    # also the app
 ```
 
-Then start `openidea-dex` again and reopen the app. Every build is a separate
+Then start `openidea-dex` again: it opens the app on the new server. Every build is a separate
 [release](https://github.com/tapiau/openidea/releases). To go back to an earlier one, give its tag:
 `openidea-update --apk dex-20261211-27b06cc`.
 
