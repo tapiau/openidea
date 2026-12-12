@@ -36,9 +36,9 @@ on code you care about.
    openidea-update --apk
    ```
 
-   This saves `openidea.apk` to Downloads and opens the Android installer. The first time, Android
+   This saves `openidea-<release>.apk` to Downloads and opens the Android installer. The first time, Android
    asks you to let Termux install apps: allow it, then go back and install. If no installer opens
-   (Termux from Google Play cannot install apps), tap `openidea.apk` in My Files › Downloads.
+   (Termux from Google Play cannot install apps), tap that file in My Files › Downloads.
 
    You can also download `openidea-mobile-arm64.apk` from the
    [latest release](https://github.com/tapiau/openidea/releases/latest) in a browser and open it.
@@ -97,6 +97,7 @@ openidea-update          # the server and the workbench
 openidea-update --apk    # also the app
 ```
 
+It downloads only what is not installed yet: run again on the same release, it changes nothing.
 Then start `openidea-dex` again: it opens the app on the new server. Every build is a separate
 [release](https://github.com/tapiau/openidea/releases). To go back to an earlier one, give its tag:
 `openidea-update --apk dex-20261211-27b06cc`.
