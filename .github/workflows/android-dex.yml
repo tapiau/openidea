@@ -9,6 +9,8 @@ name: Android DeX build
 on:
   push:
     branches: [android-dex]
+    # A push that changes only these builds nothing new.
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
