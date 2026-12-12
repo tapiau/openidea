@@ -61,7 +61,7 @@ screen, where **Use Another Server or Computer** forgets the server.
 `mobile/scripts/release.sh` builds both from a pushed HEAD and publishes them as a release of the
 fork (`origin`) named `dex-<commit date>-<commit>`, marked latest; `.github/workflows/android-dex.yml`
 does the same on GitHub for every push to `android-dex`. In Termux, `openidea-update` fetches and
-unpacks the latest package, `openidea-update --apk` also downloads the app and opens its installer,
+unpacks the latest package, `openidea-update --apk` also saves the app to Downloads and opens its installer,
 and `openidea-update [--apk] <tag>` goes back to an earlier release. The app is signed with the
 debug key in `~/.android/debug.keystore`; the workflow takes the same key from the
 `ANDROID_DEBUG_KEYSTORE` secret (`base64 -w0 ~/.android/debug.keystore`), so builds from either
