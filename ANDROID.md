@@ -42,7 +42,7 @@ You do this once.
    ```sh
    pkg upgrade
    pkg install curl git
-   curl -fL https://github.com/tapiau/openidea/releases/latest/download/openidea-termux.tar.gz | tar -xz -C "$PREFIX"
+   curl -fL https://github.com/tapiau/openidea-android/releases/latest/download/openidea-termux.tar.gz | tar -xz -C "$PREFIX"
    ```
 
 4. **Install the OpenIDEA app:**
@@ -66,7 +66,7 @@ You do this once.
      to install apps the same way.
 
    You can also download `openidea-mobile-arm64.apk` from the
-   [latest release](https://github.com/tapiau/openidea/releases/latest) in a browser and open it.
+   [latest release](https://github.com/tapiau/openidea-android/releases/latest) in a browser and open it.
 
 ## Start
 
@@ -132,7 +132,7 @@ download a language server: those downloads are built for desktop Linux and don'
 
 `openidea-update` without `--apk` updates only the server, not the app.
 
-Every build is a separate [release](https://github.com/tapiau/openidea/releases). To go back to an
+Every build is a separate [release](https://github.com/tapiau/openidea-android/releases). To go back to an
 earlier one, give its tag (the name in the release list, such as `dex-20261212-3d86447`):
 `openidea-update --apk <tag>`.
 
