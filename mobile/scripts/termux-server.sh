@@ -34,10 +34,14 @@ if [ ! -s "$token_file" ]; then
   mkdir -p "$HOME/.openidea"
   (umask 077 && od -An -tx1 -N24 /dev/urandom | tr -d ' \n' >"$token_file")
 fi
+# --no-app: the app started this (MainActivity.kt) and is waiting for the server itself.
+[ "$1" = "--no-app" ] && OPENIDEA_NO_APP=1 && shift
 port=${OPENIDEA_PORT:-8080}
 token=$(cat "$token_file")
 openidea-server --web --host 127.0.0.1 --port "$port" --token "$token" "$@" &
 server=$!
+# Android must not stop Termux while the server runs.
+termux-wake-lock 2>/dev/null || true
 # A background job ignores Ctrl+C in a script: pass it on.
 trap 'kill "$server" 2>/dev/null' INT TERM
 if [ -z "$OPENIDEA_NO_APP" ]; then
@@ -52,7 +56,10 @@ if [ -z "$OPENIDEA_NO_APP" ]; then
   am start -n ai.l0ng.openidea.mobile/.MainActivity -d "$url" >/dev/null 2>&1 ||
     echo "Open the OpenIDEA app and connect to $url"
 fi
-wait "$server"
+status=0
+wait "$server" || status=$?
+termux-wake-unlock 2>/dev/null || true
+exit "$status"
 EOF
 chmod +x "$OUT/bin/openidea-dex"
 # Fetches the latest release of this fork (release.sh publishes it) and unpacks it.
@@ -77,6 +84,13 @@ else
   rm "\$TMPDIR/openidea-termux.tar.gz"
   echo "\$tag" >"\$stamp"
   echo "Server updated to \$tag. Restart openidea-dex and reopen the app."
+fi
+# The app starts openidea-dex through Termux's RUN_COMMAND, which needs this.
+props=\$HOME/.termux/termux.properties
+if ! grep -qs '^ *allow-external-apps *= *true' "\$props"; then
+  mkdir -p "\$HOME/.termux"
+  echo 'allow-external-apps = true' >>"\$props"
+  termux-reload-settings 2>/dev/null || true
 fi
 if [ -n "\$apk" ]; then
   # In Downloads, so My Files can install it when Termux may not (Termux from Google Play).
