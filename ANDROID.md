@@ -9,7 +9,8 @@ computer.
 on code you care about.
 
 **In short:** install Termux, paste a few commands into it, run `openidea-update --apk`, install the
-app, then start the IDE with `openidea-dex`. To update later, run `openidea-update --apk` again.
+app, then run `openidea-dex` once. After that, opening the app starts the IDE. To update later, run
+`openidea-update --apk` again.
 
 ## What you need
 
@@ -70,30 +71,33 @@ You do this once.
 
 ## Start
 
-1. In Termux, start the server:
+**The first time**, start the server from Termux, so the app learns its address and token:
 
-   ```sh
-   termux-wake-lock    # keeps Android from stopping Termux in the background
-   openidea-dex
-   ```
+```sh
+openidea-dex
+```
 
-   When the server is ready, `openidea-dex` opens the OpenIDEA app, already connected to it with
-   its token. Leave Termux running. To stop the server, press Ctrl+C in Termux: with a keyboard, as on
-   a computer; on the touch screen, tap **CTRL** in the row of keys above the on-screen keyboard,
-   then **c**.
+When the server is ready, `openidea-dex` opens the OpenIDEA app, already connected to it. The
+workbench opens. Open or clone a project in your Termux home folder, for example `~/projects`.
 
-2. The workbench opens. Open or clone a project in your Termux home folder, for example
-   `~/projects`.
+**From then on, just open the OpenIDEA app.** If the server isn't running, the app starts it in
+Termux by itself ("Starting openidea-server in Termux…") and opens the workbench when it's ready.
+The first time it does that, Android asks whether OpenIDEA may run commands in Termux: select
+**Allow**. While the server runs, Termux keeps Android from stopping it (a wake lock) and shows a
+notification. To stop the server, select **Exit** in that notification.
+
+`openidea-dex` stays the manual way: it runs the server in the Termux window, where Ctrl+C stops
+it. With a keyboard, press Ctrl+C as on a computer; on the touch screen, tap **CTRL** in the row of
+keys above the on-screen keyboard, then **c**. To start the server without opening the app, run
+`openidea-dex --no-app`.
 
 If the app doesn't open, for example because Termux wasn't on the screen, open it yourself. Under
 **Or connect to an OpenIDEA server**, paste the URL that `openidea-dex` prints after
 `Access URL with token:`, and select **Connect to Server**. To copy the URL in Termux, long-press
-it. The token stays the same every time you start the server. To start the server without opening
-the app, run `OPENIDEA_NO_APP=1 openidea-dex`.
+it. The token stays the same every time you start the server.
 
-The app remembers the server and connects to it at every start. If the server isn't running, the
-app shows **Connect** (try again) and **Use Another Server or Computer** (forget the server).
-Back in the workbench returns to that screen.
+If the server can't be started or reached, the app shows **Connect** (try again) and **Use
+Another Server or Computer** (forget the server). Back in the workbench returns to that screen.
 
 To use projects in the phone's shared storage (`/sdcard`), run `termux-setup-storage` once in
 Termux. Those files are then under `~/storage/shared`.
@@ -146,8 +150,9 @@ earlier one, give its tag (the name in the release list, such as `dex-20261212-3
   gone. Undo can't restore files over 2 MB or symbolic links. Use git.
 - **The server only listens on the device itself** (`127.0.0.1`). The app allows plain HTTP only
   to `127.0.0.1` and `localhost`. A server on another machine needs HTTPS.
-- **Android can stop Termux** to save power, especially with the screen off. Use
-  `termux-wake-lock`, and turn off battery optimisation for Termux in Android's settings.
+- **Android can stop Termux** to save power, especially with the screen off. The server holds
+  Termux's wake lock while it runs; also turn off battery optimisation for Termux in Android's
+  settings.
 - **The app is a debug build**, signed with this fork's own key. Before you install it, uninstall
   any other OpenIDEA app on the device.
 - **Not every feature works.** Features that need desktop-only tools, such as downloaded language
@@ -155,8 +160,10 @@ earlier one, give its tag (the name in the release list, such as `dex-20261212-3
 
 ## Troubleshooting
 
-- **"Can't reach …"**: `openidea-dex` isn't running in Termux, or Android
-  stopped it. Start it again and select **Connect**.
+- **"Can't reach …"**: the app couldn't start the server. Check that Termux is installed, that
+  OpenIDEA may run commands in Termux (Settings › Apps › OpenIDEA › Permissions), and that
+  `allow-external-apps = true` is in `~/.termux/termux.properties` (`openidea-update` adds it).
+  Or start `openidea-dex` in Termux yourself and select **Connect**.
 - **The page says the token is wrong, or shows 401**: paste the full URL that `openidea-dex` prints,
   including `?token=…`.
 - **The editor doesn't accept typing**: on a touch screen, files open for reading. Connect a mouse
