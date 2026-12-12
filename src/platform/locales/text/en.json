@@ -6786,5 +6786,6 @@
   "Use Another Server or Computer": "Use Another Server or Computer",
   "Or connect to an OpenIDEA server started with openidea-server --web.": "Or connect to an OpenIDEA server started with openidea-server --web.",
   "Server address": "Server address",
-  "Connect to Server": "Connect to Server"
+  "Connect to Server": "Connect to Server",
+  "Starting openidea-server in Termux…": "Starting openidea-server in Termux…"
 }
