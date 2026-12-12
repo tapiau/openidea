@@ -15,7 +15,7 @@
 
 > [!NOTE]
 > **This fork runs OpenIDEA on Android, for example a Samsung phone in DeX mode.** How to install and
-> test it: [ANDROID.md](ANDROID.md). Builds: [releases](https://github.com/tapiau/openidea/releases).
+> test it: [ANDROID.md](ANDROID.md). Builds: [releases](https://github.com/tapiau/openidea-android/releases).
 
 <p align="center">
   <a href="https://github.com/l0ng-ai/openidea/releases/latest"><b>Download</b></a>
