@@ -63,19 +63,33 @@ cat >"$OUT/bin/openidea-update" <<EOF
 set -e
 apk=; [ "\$1" = "--apk" ] && apk=1 && shift
 base=https://github.com/$REPO/releases
-url=\${1:+\$base/download/\$1}; url=\${url:-\$base/latest/download}
-curl -fL -o "\$TMPDIR/openidea-termux.tar.gz" "\$url/openidea-termux.tar.gz"
-rm -rf "\$PREFIX/share/openidea/web"
-tar -xzf "\$TMPDIR/openidea-termux.tar.gz" -C "\$PREFIX"
-rm "\$TMPDIR/openidea-termux.tar.gz"
-echo "Server updated. Restart openidea-dex and reopen the app."
+tag=\${1:-\$(curl -fsLI -o /dev/null -w '%{url_effective}' "\$base/latest" | sed 's#.*/##')}
+[ -n "\$tag" ] || { echo "Cannot reach \$base." >&2; exit 1; }
+url=\$base/download/\$tag
+# What is installed is skipped: the release tag names the build.
+stamp=\$PREFIX/share/openidea/release
+if [ "\$(cat "\$stamp" 2>/dev/null)" = "\$tag" ]; then
+  echo "Server is \$tag already."
+else
+  curl -fL -o "\$TMPDIR/openidea-termux.tar.gz" "\$url/openidea-termux.tar.gz"
+  rm -rf "\$PREFIX/share/openidea/web"
+  tar -xzf "\$TMPDIR/openidea-termux.tar.gz" -C "\$PREFIX"
+  rm "\$TMPDIR/openidea-termux.tar.gz"
+  echo "\$tag" >"\$stamp"
+  echo "Server updated to \$tag. Restart openidea-dex and reopen the app."
+fi
 if [ -n "\$apk" ]; then
   # In Downloads, so My Files can install it when Termux may not (Termux from Google Play).
   dl=\$HOME/storage/downloads
   if [ ! -d "\$dl" ]; then echo "Run termux-setup-storage once, then openidea-update --apk again." >&2; exit 1; fi
-  curl -fL -o "\$dl/openidea.apk" "\$url/openidea-mobile-arm64.apk"
-  echo "Saved \$dl/openidea.apk. If no installer opens, tap it in My Files > Downloads."
-  termux-open "\$dl/openidea.apk" || true
+  file=\$dl/openidea-\$tag.apk
+  if [ ! -f "\$file" ]; then
+    rm -f "\$dl"/openidea-dex-*.apk "\$dl/openidea.apk"
+    curl -fL -o "\$file.part" "\$url/openidea-mobile-arm64.apk"
+    mv "\$file.part" "\$file"
+  fi
+  echo "App: \$file. If no installer opens, tap it in My Files > Downloads."
+  termux-open "\$file" || true
 fi
 EOF
 chmod +x "$OUT/bin/openidea-update"
