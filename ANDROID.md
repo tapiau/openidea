@@ -32,11 +32,13 @@ on code you care about.
 3. Install the app:
 
    ```sh
+   termux-setup-storage    # once: lets Termux save to Downloads
    openidea-update --apk
    ```
 
-   This downloads the APK and opens the Android installer. The first time, Android asks you to let
-   Termux install apps: allow it, then go back and install.
+   This saves `openidea.apk` to Downloads and opens the Android installer. The first time, Android
+   asks you to let Termux install apps: allow it, then go back and install. If no installer opens
+   (Termux from Google Play cannot install apps), tap `openidea.apk` in My Files › Downloads.
 
    You can also download `openidea-mobile-arm64.apk` from the
    [latest release](https://github.com/tapiau/openidea/releases/latest) in a browser and open it.
