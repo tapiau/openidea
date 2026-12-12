@@ -7,6 +7,8 @@
 interface AndroidBridge {
   openServer(url: string): void;
   takeLaunchUrl?(): string;
+  /** "started", "no-termux", or "permission" (being asked for; the start follows). */
+  startTermuxServer?(): string;
 }
 
 const bridge = (): AndroidBridge | undefined =>
@@ -69,4 +71,25 @@ export async function reachable(url: string, timeoutMs = 4000): Promise<boolean>
 export function openServer(url: string) {
   localStorage.setItem(SERVER_KEY, url);
   bridge()?.openServer(url);
+}
+
+const ON_DEVICE = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
+
+/** Whether `url` is a server this app can start in Termux on this device. */
+export const canStartServer = (url: string): boolean =>
+  ON_DEVICE.test(url) && bridge()?.startTermuxServer !== undefined;
+
+/**
+ * Starts `openidea-dex` in Termux (`MainActivity.kt`) and waits up to `waitMs` for `url` to answer.
+ * The wait also covers Android asking for Termux's permission the first time.
+ */
+export async function startServer(url: string, waitMs = 30_000): Promise<boolean> {
+  if (!canStartServer(url) || bridge()!.startTermuxServer!() === "no-termux") return false;
+  for (const until = Date.now() + waitMs; Date.now() < until;) {
+    // oxlint-disable-next-line no-await-in-loop -- polls until the server answers
+    if (await reachable(url, 1000)) return true;
+    // oxlint-disable-next-line no-await-in-loop -- one try a second
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return false;
 }
