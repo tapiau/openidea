@@ -14241,5 +14241,6 @@
   "Use Another Server or Computer": "使用其他服务器或电脑",
   "Or connect to an OpenIDEA server started with openidea-server --web.": "或连接到以 openidea-server --web 启动的 OpenIDEA 服务器。",
   "Server address": "服务器地址",
-  "Connect to Server": "连接到服务器"
+  "Connect to Server": "连接到服务器",
+  "Starting openidea-server in Termux…": "正在 Termux 中启动 openidea-server…"
 }
