@@ -8,37 +8,62 @@ computer.
 **This is a test build.** Expect rough edges. Read [Limitations](#limitations) before you use it
 on code you care about.
 
+**In short:** install Termux, paste a few commands into it, run `openidea-update --apk`, install the
+app, then start the IDE with `openidea-dex`. To update later, run `openidea-update --apk` again.
+
 ## What you need
 
 - A 64-bit ARM Android device (arm64) with Android 9 or later. A Samsung phone with DeX is the
   main target, but any arm64 phone or tablet works.
 - About 1 GB of free storage, plus space for your projects and toolchains.
 - For desktop use: a USB-C dock or DeX cable, a monitor, a keyboard and a mouse.
-- **Termux from [F-Droid](https://f-droid.org/packages/com.termux/) or
-  [GitHub](https://github.com/termux/termux-app/releases).** Don't use the Google Play version: it
-  is a different build with restrictions.
+- **Termux**, a terminal app for Android. Get it from
+  [F-Droid](https://f-droid.org/packages/com.termux/) or
+  [GitHub](https://github.com/termux/termux-app/releases) if you can: that version can open the
+  app installer by itself. The Google Play version also works, but you install the app from
+  My Files yourself (step 4 below).
 
 ## Install
 
-1. Install Termux and open it once.
-2. In Termux, install the tools and the OpenIDEA server:
+You do this once.
+
+1. **Install Termux.** The easiest way is the Google Play Store: search for Termux.
+   Or, from F-Droid or GitHub: open the link above in the phone's browser, download the APK
+   (on GitHub, the file whose name ends in `arm64-v8a.apk`) and open it. Android asks you to
+   allow the browser to install apps: select **Settings**, turn on **Allow from this source**,
+   go back and select **Install**.
+
+2. **Open Termux.** You see a black screen with a `$` prompt. That is where you type or paste
+   the commands below. To paste, long-press the screen and select **Paste**. Press Enter after
+   each command. When Termux asks `Do you want to continue? [Y/n]`, press Enter.
+
+3. **Install the OpenIDEA server.** Paste these commands one at a time:
 
    ```sh
    pkg upgrade
-   pkg install git
+   pkg install curl git
    curl -fL https://github.com/tapiau/openidea/releases/latest/download/openidea-termux.tar.gz | tar -xz -C "$PREFIX"
    ```
 
-3. Install the app:
+4. **Install the OpenIDEA app:**
 
    ```sh
-   termux-setup-storage    # once: lets Termux save to Downloads
+   termux-setup-storage
    openidea-update --apk
    ```
 
-   This saves `openidea-<release>.apk` to Downloads and opens the Android installer. The first time, Android
-   asks you to let Termux install apps: allow it, then go back and install. If no installer opens
-   (Termux from Google Play cannot install apps), tap that file in My Files › Downloads.
+   `termux-setup-storage` asks for access to your files: select **Allow**. Termux needs it to save
+   the app to your Downloads folder.
+
+   `openidea-update --apk` saves `openidea-<release>.apk` to Downloads and tries to open the
+   Android installer. Android may show a list of apps to open it with: select **Package
+   installer**. Then:
+
+   - If Android says Termux isn't allowed to install apps: select **Settings**, turn on
+     **Allow from this source**, go back and select **Install**.
+   - **If nothing happens** (always with Termux from Google Play): open **My Files**, go to
+     **Downloads**, tap `openidea-dex-….apk` and select **Install**. The first time, allow My Files
+     to install apps the same way.
 
    You can also download `openidea-mobile-arm64.apk` from the
    [latest release](https://github.com/tapiau/openidea/releases/latest) in a browser and open it.
@@ -53,7 +78,9 @@ on code you care about.
    ```
 
    When the server is ready, `openidea-dex` opens the OpenIDEA app, already connected to it with
-   its token. Leave Termux running: Ctrl+C there stops the server.
+   its token. Leave Termux running. To stop the server, press Ctrl+C in Termux: with a keyboard, as on
+   a computer; on the touch screen, tap **CTRL** in the row of keys above the on-screen keyboard,
+   then **c**.
 
 2. The workbench opens. Open or clone a project in your Termux home folder, for example
    `~/projects`.
@@ -90,23 +117,33 @@ download a language server: those downloads are built for desktop Linux and don'
 
 ## Update
 
-In Termux, stop the server (Ctrl+C) and run:
+1. In Termux, stop the server: Ctrl+C.
+2. Run:
 
-```sh
-openidea-update          # the server and the workbench
-openidea-update --apk    # also the app
-```
+   ```sh
+   openidea-update --apk
+   ```
 
-It downloads only what is not installed yet: run again on the same release, it changes nothing.
-Then start `openidea-dex` again: it opens the app on the new server. Every build is a separate
-[release](https://github.com/tapiau/openidea/releases). To go back to an earlier one, give its tag:
-`openidea-update --apk dex-20261211-27b06cc`.
+   It updates the server and saves the new app to Downloads, then opens the installer as in
+   [Install](#install), step 4. Install the app over the old one; your settings stay.
+   When you already have the latest release, it downloads nothing.
+
+3. Start the server again with `openidea-dex`.
+
+`openidea-update` without `--apk` updates only the server, not the app.
+
+Every build is a separate [release](https://github.com/tapiau/openidea/releases). To go back to an
+earlier one, give its tag (the name in the release list, such as `dex-20261212-3d86447`):
+`openidea-update --apk <tag>`.
+
+**If you installed before release `dex-20261212-3d86447`**, your `openidea-update` is an older version. Run
+`termux-setup-storage` once, then `openidea-update --apk` twice: the first run gets the new
+`openidea-update`, the second one gets the app.
 
 ## Limitations
 
-- **Deletes are permanent.** Android has no system trash. When you delete a file in the IDE, it is
-  gone, even if a dialog says the items move to the Trash. Undo can't restore files over 2 MB or symbolic links.
-  Use git.
+- **Deletes are permanent.** Android has no system trash: when you delete a file in the IDE, it is
+  gone. Undo can't restore files over 2 MB or symbolic links. Use git.
 - **The server only listens on the device itself** (`127.0.0.1`). The app allows plain HTTP only
   to `127.0.0.1` and `localhost`. A server on another machine needs HTTPS.
 - **Android can stop Termux** to save power, especially with the screen off. Use
@@ -124,10 +161,17 @@ Then start `openidea-dex` again: it opens the app on the new server. Every build
   including `?token=…`.
 - **The editor doesn't accept typing**: on a touch screen, files open for reading. Connect a mouse
   or touchpad, and the IDE switches to the desktop layout, where files open for editing. Or just
-  type on a hardware keyboard: the first key turns editing on. Without either, a phone-sized
-  window has an Edit (pencil) button in the editor tab row, and a tablet-sized one has none yet.
-- **The app doesn't install over the old one**: uninstall the old app first. Builds signed with a
-  different key can't replace each other.
+  type on a hardware keyboard: the first key turns editing on. Or tap Edit (the pencil) in the
+  editor tab row; Done (the check mark) returns to reading.
+- **`openidea-update --apk` downloads the app, but no installer opens**: install it from My Files ›
+  Downloads, as in [Install](#install), step 4.
+- **`Run termux-setup-storage once`**: run `termux-setup-storage`, allow access to files, then run
+  `openidea-update --apk` again.
+- **"App not installed" or a package conflict**: uninstall the old OpenIDEA app first, then
+  install again. Builds signed with a different key can't replace each other; builds from
+  release `dex-20261211-9eca4aa` on all use the same key.
+- **`command not found: openidea-dex`**: the server isn't installed. Do [Install](#install),
+  step 3.
 
 ## For developers
 
