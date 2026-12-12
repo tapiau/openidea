@@ -70,8 +70,12 @@ tar -xzf "\$TMPDIR/openidea-termux.tar.gz" -C "\$PREFIX"
 rm "\$TMPDIR/openidea-termux.tar.gz"
 echo "Server updated. Restart openidea-dex and reopen the app."
 if [ -n "\$apk" ]; then
-  curl -fL -o "\$TMPDIR/openidea.apk" "\$url/openidea-mobile-arm64.apk"
-  termux-open "\$TMPDIR/openidea.apk"
+  # In Downloads, so My Files can install it when Termux may not (Termux from Google Play).
+  dl=\$HOME/storage/downloads
+  if [ ! -d "\$dl" ]; then echo "Run termux-setup-storage once, then openidea-update --apk again." >&2; exit 1; fi
+  curl -fL -o "\$dl/openidea.apk" "\$url/openidea-mobile-arm64.apk"
+  echo "Saved \$dl/openidea.apk. If no installer opens, tap it in My Files > Downloads."
+  termux-open "\$dl/openidea.apk" || true
 fi
 EOF
 chmod +x "$OUT/bin/openidea-update"
