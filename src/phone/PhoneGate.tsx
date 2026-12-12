@@ -43,6 +43,7 @@ import {
 } from "./project";
 import {
   canOpenServer,
+  canStartServer,
   DEFAULT_SERVER,
   forgetServer,
   LAUNCH_EVENT,
@@ -51,6 +52,7 @@ import {
   reachable,
   savedServer,
   serverLabel,
+  startServer,
   takeLaunchServer,
 } from "./server";
 import styles from "./PhoneGate.module.css";
@@ -60,6 +62,7 @@ type Screen =
   | { kind: "connections"; error?: string }
   | { kind: "pair"; error?: string; back?: () => void }
   | { kind: "connecting"; desktop: string }
+  | { kind: "starting" }
   | { kind: "offline"; desktop: string; host: boolean; error: string; path?: string }
   | { kind: "server"; url: string; offline: boolean }
   | { kind: "projects"; session: PhoneSession; error?: string };
@@ -125,11 +128,15 @@ export function PhoneGate({
   useEffect(() => registerPhoneHostOpener(hosts, (host, path) => reach(host, true, path)));
   const connect = (desktop: string) => reach(desktop, false);
   // The workbench opens over this screen; Back from it comes back to the server's screen.
-  const visitServer = (url: string) =>
-    reachable(url).then((ok) => {
-      if (ok) openServer(url);
-      setScreen({ kind: "server", url, offline: !ok });
-    });
+  const visitServer = async (url: string) => {
+    let ok = await reachable(url);
+    if (!ok && canStartServer(url)) {
+      setScreen({ kind: "starting" });
+      ok = await startServer(url);
+    }
+    if (ok) openServer(url);
+    setScreen({ kind: "server", url, offline: !ok });
+  };
   const goToServer = (url: string) => {
     setScreen({ kind: "connecting", desktop: url });
     void visitServer(url);
@@ -264,6 +271,11 @@ export function PhoneGate({
         />
       )}
       {screen.kind === "connecting" && <Waiting>{tx`Connecting to ${screen.desktop}…`}</Waiting>}
+      {screen.kind === "starting" && (
+        <Waiting>
+          <T>Starting openidea-server in Termux…</T>
+        </Waiting>
+      )}
       {screen.kind === "offline" && (
         <div className={styles.center}>
           <Icon name="remote" size={32} />

@@ -52,6 +52,11 @@ In the app, under **Or connect to an OpenIDEA server**, enter that URL with its 
 **Connect to Server**. The app goes back to it on every start. Back returns to the app's own
 screen, where **Use Another Server or Computer** forgets the server.
 
+When that server is on the device (`127.0.0.1` or `localhost`) and doesn't answer, the app starts
+`openidea-dex --no-app` in Termux through Termux's `RUN_COMMAND` intent (`MainActivity.kt`), as a
+background task: it asks for the `com.termux.permission.RUN_COMMAND` permission once, and Termux
+needs `allow-external-apps = true`, which `openidea-update` sets.
+
 `mobile/scripts/release.sh` builds both from a pushed HEAD and publishes them as a release of the
 fork (`origin`) named `dex-<commit date>-<commit>`, marked latest; `.github/workflows/android-dex.yml`
 does the same on GitHub for every push to `android-dex`. In Termux, `openidea-update` fetches and
